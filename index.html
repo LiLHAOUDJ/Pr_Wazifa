@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" type="text/css"  href="style.css">
+    <title>Pr_Wazifa</title>
+</head>
+<body>
+    <h1>Paix et Salut de Dieu sur notre bien aimé !</h1>
+    
+    <button onclick="getLocation()">Obtenir ma position</button>
+    <p id="demo"></p>
+    <script>function getLocation()
+        {if(navigator.geolocation)
+            {navigator.geolocation.getCurrentPosition(showPosition, showError);
+            }
+            else{document.getElementById("demo").innerHTML = "La geolocalisation n'est supportée par ce navigateur.";}
+        }
+        function showPosition(position){
+            const latitude = position.coords.latitude;
+            const longitude = position.coords.longitude;
+            document.getElementById("demo").innerHTML = ` 
+            Latitude:${latitude}
+            Longitude:${longitude}`;
+            snedPositionToServer(latitude, longitude);
+
+        }
+        function showError(error){
+            switch(error.code){
+                case error.PERMISSION_DENIED:
+                    document.getElementById("demo").innerHTML = "L'utililisateur a refusé la damande. ";
+                    break;
+                case error.POSITION_UNAVALABLE: 
+                    document.getElementById("demo").innerHTML = "Les information de position ne sont pas disponible.";
+                    break;
+                case error.TIMEOUT:
+                    document.getElementById("demo").innerHTML = "Localisation a expiré.";
+                    break;
+                case error.UNKNOWN_ERROR:
+                    document.getElementById("demo").innerHTML = "Une erreur inconnue s'est produite.";
+                    break;
+
+
+            }
+            function snedPositionToServer(latitude, longitude){
+            	const xhr = new XMLHttpRequest();
+            	xhr.open("POST", "enregistrer.php", true);
+            	xhr.setRequestHeader("Content-Type", "application/x-www-form-urlencoded");	
+                
+                xhr.onreadystatechange = function(){
+                    if(xhr.readyState === 4 && xhr.status === 200){
+                        console.log("Position envoyée au serveur.");
+                    }
+                };
+			xhr.send(`latitude=${latitude} &longitude=${longitude}`);
+            }        
+        
+    </script>
+   
+</body>
+</html>
